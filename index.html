@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FantasyHunters: Monster Collector RPG — Caza. Colecciona. Conquista.</title>
+<meta name="description" content="FantasyHunters es un RPG coleccionable de monstruos para móvil: reúne tu ejército de criaturas de fantasía oscura, forja tu gremio, domina el PvP y caza al jefe global. Beta cerrada 0.9.1, directo en tu navegador.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FantasyHunters: Monster Collector RPG">
+<meta property="og:description" content="Reúne tu ejército de criaturas, hazlas crecer y lánzalas contra jefes enormes y otros cazadores. Gremios, guerras, PvP, torneos y un jefe global cada 2 días.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="theme-color" content="#0a0716">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0716; --bg2:#14102b; --bg3:#1d1740;
+  --violet:#7b2ff7; --violet2:#a55eff; --violet-dark:#3b1573;
+  --gold:#f5b921; --gold2:#ffd970; --ember:#ff7a29;
+  --text:#f2eeff; --muted:#bdb2e2; --line:rgba(245,185,33,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Rajdhani',system-ui,sans-serif;
+  font-size:19px; line-height:1.5; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(123,47,247,.38), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 85% 45%, rgba(255,122,41,.10), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 10% 80%, rgba(123,47,247,.16), transparent 60%),
+    linear-gradient(180deg,#0a0716 0%,#100b24 45%,#0a0716 100%);
+}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:'Cinzel',serif;line-height:1.08}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.gold-text{
+  background:linear-gradient(180deg,#fff3c4 0%,var(--gold2) 35%,var(--gold) 62%,#c07f10 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.orn{display:flex;align-items:center;gap:14px;justify-content:center;margin:0 auto}
+.orn::before,.orn::after{content:"";height:1px;width:min(120px,26vw);
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.orn span{width:9px;height:9px;background:var(--gold);transform:rotate(45deg);
+  box-shadow:0 0 12px rgba(245,185,33,.9)}
+.kicker{font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.34em;
+  text-transform:uppercase;font-size:.78rem;color:var(--gold2);text-align:center}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ---------- BOTONES ---------- */
+.btn{
+  display:inline-block;font-family:'Cinzel',serif;font-weight:800;letter-spacing:.06em;
+  text-decoration:none;text-transform:uppercase;text-align:center;
+  color:#241300;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#d9930d);
+  padding:18px 42px;border-radius:14px;font-size:1.12rem;
+  border:1px solid #ffe9a8;
+  box-shadow:0 0 0 4px rgba(245,185,33,.15),0 10px 34px rgba(245,185,33,.35),inset 0 1px 0 #fff8;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.btn:hover{transform:translateY(-2px) scale(1.02);
+  box-shadow:0 0 0 5px rgba(245,185,33,.22),0 16px 44px rgba(245,185,33,.5),inset 0 1px 0 #fff8}
+.btn:active{transform:scale(.98)}
+.btn.violet{color:#fff;background:linear-gradient(180deg,var(--violet2),var(--violet) 60%,#5b1ec4);
+  border-color:#cfa6ff;box-shadow:0 0 0 4px rgba(123,47,247,.18),0 10px 34px rgba(123,47,247,.45),inset 0 1px 0 #fff6}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;text-align:center;padding:34px 0 0;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;
+  opacity:.5;filter:saturate(1.15) contrast(1.05)}
+.hero-bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,7,22,.55) 0%,rgba(10,7,22,.25) 35%,rgba(10,7,22,.88) 78%,var(--bg) 100%)}
+.ember{position:absolute;bottom:-10px;border-radius:50%;
+  background:radial-gradient(circle,#ffcf6e 0%,var(--ember) 55%,transparent 72%);
+  opacity:0;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0) scale(1);opacity:0}
+  8%{opacity:.95}
+  60%{opacity:.7}
+  100%{transform:translateY(-105vh) translateX(4vw) scale(.3);opacity:0}
+}
+.badge{display:inline-flex;align-items:center;gap:9px;margin-top:16px;
+  border:1px solid var(--line);border-radius:999px;padding:7px 18px;
+  background:rgba(20,16,43,.72);backdrop-filter:blur(4px);
+  font-weight:700;letter-spacing:.22em;font-size:.74rem;text-transform:uppercase;color:var(--gold2)}
+.badge i{width:8px;height:8px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 10px #4ade80;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{font-size:clamp(2.6rem,11.5vw,6.2rem);font-weight:900;margin-top:22px;
+  text-shadow:0 6px 44px rgba(0,0,0,.65)}
+.hero h1 .fh-sub{display:block;font-size:clamp(.95rem,3.6vw,1.5rem);font-family:'Rajdhani',sans-serif;
+  font-weight:700;letter-spacing:.52em;color:#e9e2ff;text-shadow:0 2px 14px #000;margin-top:14px}
+.hero .lema{max-width:640px;margin:22px auto 0;font-size:clamp(1.08rem,4.4vw,1.35rem);
+  color:#e6defc;font-weight:600;text-shadow:0 2px 12px #000}
+.hero .cta-row{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero .mini{font-size:.92rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.hero-phone{margin:44px auto -6px;width:min(320px,78vw);position:relative;z-index:2}
+.phone{
+  border-radius:38px;padding:9px;background:linear-gradient(160deg,#2c2358,#120d2a);
+  border:1px solid rgba(245,185,33,.55);
+  box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 44px rgba(123,47,247,.35),inset 0 0 0 2px #000;
+}
+.phone .scr{border-radius:30px;overflow:hidden;position:relative;background:#000}
+.phone .scr::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);
+  width:74px;height:15px;border-radius:9px;background:#000;z-index:3;opacity:.9}
+.phone img{width:100%;height:auto}
+.hero-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:38px auto 0;max-width:760px}
+.hstat{flex:1 1 150px;border:1px solid rgba(123,47,247,.45);border-radius:14px;
+  background:linear-gradient(180deg,rgba(29,23,64,.9),rgba(16,11,36,.9));padding:14px 8px 11px}
+.hstat b{display:block;font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold2)}
+.hstat span{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- SECCIONES ---------- */
+section{padding:84px 0 8px}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 40px}
+.sec-head h2{font-size:clamp(1.9rem,7.4vw,3.1rem);font-weight:900;margin:14px 0 12px}
+.sec-head p{color:var(--muted);font-size:1.08rem;font-weight:600}
+.momento{position:relative;border:1px solid rgba(123,47,247,.4);border-radius:26px;
+  overflow:hidden;background:linear-gradient(180deg,rgba(29,23,64,.66),rgba(13,9,29,.92));
+  padding:44px 26px;margin-bottom:26px}
+.momento .num{font-family:'Cinzel',serif;font-weight:900;
+  font-size:clamp(3.4rem,15vw,6.4rem);line-height:.95;color:var(--gold2);
+  text-shadow:0 0 34px rgba(245,185,33,.35)}
+.momento h3{font-size:clamp(1.5rem,6vw,2.2rem);margin:8px 0 10px}
+.momento p{color:#ddd4f7;max-width:560px;font-weight:600}
+.momento .chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.chip{border:1px solid var(--line);color:var(--gold2);border-radius:999px;
+  padding:6px 15px;font-weight:700;font-size:.86rem;letter-spacing:.06em;background:rgba(10,7,22,.55)}
+.momento.boss{border-color:rgba(255,122,41,.55);
+  background:radial-gradient(ellipse 120% 130% at 85% -20%,rgba(255,90,20,.28),transparent 55%),
+             linear-gradient(180deg,rgba(46,20,52,.75),rgba(15,8,26,.95))}
+.momento.boss .num{color:#ffb35c;text-shadow:0 0 34px rgba(255,122,41,.5)}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{border:1px solid rgba(123,47,247,.38);border-radius:20px;padding:26px 22px;
+  background:linear-gradient(180deg,rgba(29,23,64,.75),rgba(15,11,33,.9));
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(245,185,33,.6);
+  box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 26px rgba(123,47,247,.25)}
+.card .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--violet-dark),#1c1140);border:1px solid rgba(245,185,33,.45);
+  margin-bottom:15px}
+.card .ico svg{width:29px;height:29px}
+.card h3{font-size:1.22rem;margin-bottom:7px;color:#fff}
+.card p{color:var(--muted);font-weight:600;font-size:.99rem}
+
+/* ---------- GALERÍA ---------- */
+.galeria{display:flex;gap:20px;overflow-x:auto;padding:16px 4px 26px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.galeria figure{flex:0 0 min(248px,68vw);scroll-snap-align:center;text-align:center}
+.galeria figcaption{margin-top:14px;font-family:'Cinzel',serif;font-weight:800;
+  letter-spacing:.1em;font-size:.95rem;color:var(--gold2);text-transform:uppercase}
+.galeria figcaption small{display:block;font-family:'Rajdhani',sans-serif;font-weight:600;
+  letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:.88rem;margin-top:3px}
+@media(min-width:1020px){
+  .galeria{overflow:visible;flex-wrap:wrap;justify-content:center}
+  .galeria figure{flex:0 0 200px}
+}
+
+/* ---------- PASOS / CTA FINAL ---------- */
+.pasos{display:grid;gap:14px;grid-template-columns:1fr;max-width:860px;margin:0 auto}
+@media(min-width:720px){.pasos{grid-template-columns:1fr 1fr 1fr}}
+.paso{text-align:center;border:1px solid rgba(123,47,247,.38);border-radius:18px;padding:24px 16px;
+  background:rgba(20,16,43,.7)}
+.paso b{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 11px;border-radius:50%;
+  font-family:'Cinzel',serif;font-size:1.25rem;color:#241300;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 18px rgba(245,185,33,.45)}
+.paso p{color:var(--muted);font-weight:600;font-size:.97rem}
+.final{margin:90px 0 0;position:relative;text-align:center;padding:74px 20px 84px;overflow:hidden;
+  border-top:1px solid rgba(245,185,33,.3)}
+.final img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 22%;opacity:.34;z-index:-1}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,var(--bg) 0%,rgba(10,7,22,.35) 45%,rgba(10,7,22,.92) 100%)}
+.final h2{font-size:clamp(2rem,8.6vw,3.6rem);font-weight:900;margin-bottom:14px}
+.final p{color:#e2d9fb;max-width:560px;margin:0 auto 30px;font-weight:600}
+footer{padding:34px 20px 44px;text-align:center;color:var(--muted);font-weight:600;font-size:.95rem}
+footer .fname{font-family:'Cinzel',serif;color:var(--gold2);letter-spacing:.14em}
+footer a{color:var(--gold2)}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero-bg"><img src="img/hero-fondo.webp" alt="Ilustración de fantasía oscura de FantasyHunters"></div>
+  <div class="ember" style="left:12%;width:7px;height:7px;animation-duration:9s;animation-delay:0s"></div>
+  <div class="ember" style="left:26%;width:5px;height:5px;animation-duration:12s;animation-delay:2s"></div>
+  <div class="ember" style="left:48%;width:8px;height:8px;animation-duration:10s;animation-delay:4s"></div>
+  <div class="ember" style="left:67%;width:5px;height:5px;animation-duration:13s;animation-delay:1s"></div>
+  <div class="ember" style="left:82%;width:7px;height:7px;animation-duration:9.5s;animation-delay:3s"></div>
+  <div class="ember" style="left:93%;width:4px;height:4px;animation-duration:11s;animation-delay:5.5s"></div>
+  <div class="wrap">
+    <div class="badge"><i></i> Beta cerrada · 0.9.1 · Ya jugable</div>
+    <h1><span class="gold-text">FANTASY<br>HUNTERS</span>
+      <span class="fh-sub">MONSTER COLLECTOR RPG</span>
+    </h1>
+    <p class="lema">Eres un cazador. Reúne tu ejército de criaturas de fantasía oscura,
+      hazlas crecer… y lánzalas contra jefes enormes y contra otros cazadores.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://fantasyhunters-0c0ea663c7.pages.dev/" target="_blank" rel="noopener">⚔ Jugar a la beta</a>
+      <p class="mini">Directo en el navegador de tu móvil · Sin instalar nada · Añádelo a tu pantalla de inicio</p>
+    </div>
+    <div class="hero-phone reveal">
+      <div class="phone"><div class="scr"><img src="img/shot-inicio.webp" alt="Pantalla de inicio de FantasyHunters con Ignivar, bestia de fuego"></div></div>
+    </div>
+    <div class="hero-stats reveal">
+      <div class="hstat"><b>6</b><span>Elementos</span></div>
+      <div class="hstat"><b>6v6</b><span>Arena PvP</span></div>
+      <div class="hstat"><b>48 h</b><span>Ciclo del jefe global</span></div>
+      <div class="hstat"><b>0 €</b><span>Sin descargas</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MOMENTOS GRANDES ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="orn"><span></span></div>
+      <p class="kicker" style="margin-top:16px">La caza nunca se detiene</p>
+      <h2>Tres frentes, <span class="gold-text">una leyenda</span></h2>
+      <p>Gremios que marchan a la guerra, una arena donde solo manda tu ejército
+         y un jefe colosal que despierta para todo el servidor.</p>
+    </div>
+
+    <article class="momento boss reveal">
+      <p class="num">200 M</p>
+      <h3>☠ El Jefe Global</h3>
+      <p>Un coloso de <strong>200 millones de HP</strong> despierta cada 2 días para todos los cazadores
+         del servidor. Tenéis 36 horas para derribarlo entre todos… y 12 horas para reclamar la recompensa.
+         Cada golpe cuenta. Cada cazador suma.</p>
+      <div class="chips">
+        <span class="chip">Cada 2 días</span><span class="chip">36 h activo</span>
+        <span class="chip">12 h para reclamar</span><span class="chip">Ranking de daño</span>
+      </div>
+    </article>
+
+    <article class="momento reveal">
+      <p class="num">⚔</p>
+      <h3>Guerras de Gremios</h3>
+      <p>Forja tu gremio, luce su placa y coordínate en el chat. Las guerras de gremios enfrentan
+         a tu hermandad contra otras por el honor del servidor: aquí nadie caza solo.</p>
+      <div class="chips">
+        <span class="chip">Gremio con placa</span><span class="chip">Chat de gremio</span>
+        <span class="chip">Amigos y aliados</span><span class="chip">Guerras entre gremios</span>
+      </div>
+    </article>
+
+    <article class="momento reveal">
+      <p class="num">PvP</p>
+      <h3>Arena por Temporadas</h3>
+      <p>Tu ejército contra el de otro cazador. Sube de Plata a Oro, defiende tu rating
+         y aguanta la temporada de 14 días: al cierre, ascenso, descenso y recompensa.</p>
+      <div class="chips">
+        <span class="chip">Arena 6v6</span><span class="chip">Temporadas de 14 días</span>
+        <span class="chip">Ligas y rating</span><span class="chip">Torneos</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CARACTERÍSTICAS ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="orn"><span></span></div>
+      <p class="kicker" style="margin-top:16px">El arsenal del cazador</p>
+      <h2>Todo lo que trae <span class="gold-text">la beta</span></h2>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7l1.2 2.4L13 10l-2 1.9.5 2.8L9 13.4 6.5 14.7 7 11.9 5 10l2.8-.6z" fill="#ffd970" stroke="none"/></svg></div>
+        <h3>Colección y Códice</h3>
+        <p>Captura y reúne monstruos de seis elementos —Fuego, Agua, Aire, Tierra, Sagrado y Oscuridad—, consúltalos en tu códice y haz crecer a tus mejores ejemplares.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/><path d="M8.5 11.5l2.4 2.4 4.6-4.9"/></svg></div>
+        <h3>Gremio, placa y chat</h3>
+        <p>Crea o únete a un gremio con su propia placa, habla con tus compañeros en el chat y prepara la próxima guerra codo con codo.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 12.5l-8 8a2.1 2.1 0 0 1-3-3l8-8"/><path d="M13 5l4-4 6 6-4 4"/><path d="M11 7l6 6"/><path d="M9.5 11.5l-8-8L5 2l6 6-1.5 3.5z" opacity="0"/><path d="M5 2l7 7-2.6 1.1L6 6.7 5 2z"/><path d="M22 19l-7-7 2.6-1.1L21 14.3 22 19z"/></svg></div>
+        <h3>PvP y Torneos</h3>
+        <p>Arena 6v6, ligas por rating y torneos contra cazadores reales. Tu ejército, tus reglas: el mejor estratega se lleva la gloria.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <h3>Jefe global cada 2 días</h3>
+        <p>36 horas para tumbarlo entre todo el servidor y 12 para reclamar. El ranking de daño decide quién se lleva la mayor parte del botín.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 18.5a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 8.6 4.8 4.8 0 0 0 6.5 18.5h11z"/><path d="M12 12v8"/><path d="M9.5 17.5L12 20l2.5-2.5"/></svg></div>
+        <h3>Guardado en la nube</h3>
+        <p>Tu cuenta y tu colección viajan contigo: cambia de móvil o de navegador y tu ejército seguirá esperándote donde lo dejaste.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd970" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.6h2"/></svg></div>
+        <h3>Sin instalar nada</h3>
+        <p>Es una PWA: se juega desde el navegador del móvil y puedes añadirla a tu pantalla de inicio como una app más. Abrir, cazar, cerrar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALERÍA ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="orn"><span></span></div>
+      <p class="kicker" style="margin-top:16px">Así se ve por dentro</p>
+      <h2>Capturas reales <span class="gold-text">de la beta</span></h2>
+      <p>Sin renders ni humo: esto es FantasyHunters tal y como se juega hoy.</p>
+    </div>
+    <div class="galeria">
+      <figure class="reveal">
+        <div class="phone"><div class="scr"><img src="img/shot-inicio.webp" alt="Inicio de FantasyHunters" loading="lazy"></div></div>
+        <figcaption>Inicio<small>Tu bestia líder te recibe</small></figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="phone"><div class="scr"><img src="img/shot-coleccion.webp" alt="Colección de monstruos de FantasyHunters" loading="lazy"></div></div>
+        <figcaption>Colección<small>Seis elementos, un solo ejército</small></figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="phone"><div class="scr"><img src="img/shot-gremio.webp" alt="Gremio de FantasyHunters" loading="lazy"></div></div>
+        <figcaption>Gremio<small>Placa, chat y compañeros</small></figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="phone"><div class="scr"><img src="img/shot-guerra.webp" alt="Comunidad y guerras de gremios de FantasyHunters" loading="lazy"></div></div>
+        <figcaption>Guerras<small>Coordina a tu hermandad</small></figcaption>
+      </figure>
+      <figure class="reveal">
+        <div class="phone"><div class="scr"><img src="img/shot-pvp.webp" alt="PvP de FantasyHunters, arena por temporadas" loading="lazy"></div></div>
+        <figcaption>PvP<small>Arena por temporadas y ligas</small></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CÓMO JUGAR ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="orn"><span></span></div>
+      <p class="kicker" style="margin-top:16px">Empieza tu caza</p>
+      <h2>En el campo en <span class="gold-text">tres pasos</span></h2>
+    </div>
+    <div class="pasos">
+      <div class="paso reveal"><b>1</b><p>Pulsa «Jugar a la beta» y crea tu cuenta de cazador.</p></div>
+      <div class="paso reveal"><b>2</b><p>Reúne tus primeras criaturas y monta tu ejército.</p></div>
+      <div class="paso reveal"><b>3</b><p>Añade el juego a tu pantalla de inicio y caza donde quieras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA FINAL ================= -->
+<div class="final">
+  <img class="bg" src="img/hero-fondo.webp" alt="" aria-hidden="true">
+  <div class="wrap reveal">
+    <h2>El jefe no se va<br>a cazar <span class="gold-text">solo</span></h2>
+    <p>La beta cerrada 0.9.1 ya está abierta para los cazadores con invitación.
+       Tu ejército de criaturas te está esperando.</p>
+    <a class="btn" href="https://fantasyhunters-0c0ea663c7.pages.dev/" target="_blank" rel="noopener">⚔ Jugar a la beta</a>
+  </div>
+</div>
+
+<footer>
+  <p class="fname">FANTASYHUNTERS · MONSTER COLLECTOR RPG</p>
+  <p style="margin-top:10px">Un juego creado por <strong>Juan</strong> · Actualmente en <strong>beta cerrada (0.9.1)</strong>,
+     en fase de pruebas: puede que encuentres algún fallo puliendo sus garras.</p>
+  <p style="margin-top:8px">Se juega en el navegador del móvil, sin descargas ·
+     <a href="https://fantasyhunters-0c0ea663c7.pages.dev/" target="_blank" rel="noopener">fantasyhunters-0c0ea663c7.pages.dev</a></p>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

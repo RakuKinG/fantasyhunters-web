@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rakuking.github.io/fantasyhunters-web/sitemap.xml
